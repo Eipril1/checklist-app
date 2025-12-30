@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>安监部值班检查单</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "微软雅黑", "Microsoft YaHei", Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .excel-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            font-size: 12px;
+        }
+
+        .excel-table td,
+        .excel-table th {
+            border: 1px solid #000;
+            padding: 8px;
+            vertical-align: middle;
+        }
+
+        .excel-table .label-cell {
+            background-color: #f0f0f0;
+            font-weight: bold;
+            text-align: center;
+            white-space: nowrap;
+            width: 120px;
+        }
+
+        .excel-table .input-cell input,
+        .excel-table .input-cell textarea,
+        .excel-table .input-cell select {
+            width: 100%;
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: inherit;
+            resize: none;
+            outline: none;
+        }
+
+        .excel-table .input-cell input:focus,
+        .excel-table .input-cell textarea:focus {
+            background-color: #fff3cd;
+        }
+
+        .excel-table .input-cell textarea {
+            min-height: 60px;
+        }
+
+        .excel-table .header-cell {
+            background-color: #f0f0f0;
+            font-weight: bold;
+            text-align: center;
+            padding: 10px;
+        }
+
+        .excel-table .title-cell {
+            font-size: 20px;
+            font-weight: bold;
+            text-align: center;
+            padding: 15px;
+        }
+
+        .excel-table .checkbox-group {
+            padding: 5px;
+        }
+
+        .excel-table .checkbox-group label {
+            display: block;
+            margin: 3px 0;
+            cursor: pointer;
+        }
+
+        .excel-table .checkbox-group input[type="checkbox"] {
+            margin-right: 5px;
+        }
+
+        .excel-table .number-cell {
+            text-align: center;
+            font-weight: bold;
+            width: 50px;
+        }
+
+        .excel-table .content-cell {
+            text-align: left;
+            line-height: 1.8;
+        }
+
+        .actions {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 180px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #718096 0%, #4a5568 100%);
+            color: white;
+        }
+
+        .info-tip {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        @media print {
+            .actions {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .excel-table {
+                font-size: 10px;
+            }
+
+            .excel-table td,
+            .excel-table th {
+                padding: 4px;
+            }
+
+            .actions {
+                bottom: 10px;
+                right: 10px;
+            }
+
+            .btn {
+                padding: 12px 20px;
+                font-size: 14px;
+                min-width: 150px;
+            }
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin: 30px 0 15px 0;
+            padding: 10px;
+            background: #f5f5f5;
+            border-left: 4px solid #667eea;
+        }
+
+        .hint-text {
+            color: #999;
+            font-size: 11px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 安监部值班检查单 - 电子填写系统</h1>
+            <p style="color: #666; font-size: 14px;">完全按照原Excel样式设计，确保导出格式100%一致</p>
+        </div>
+
+        <div class="info-tip">
+            💡 <strong>填写提示：</strong>点击灰色标签单元格的右侧输入框填写信息，复选框可直接勾选。所有输入项完成后，点击右下角"生成Excel"按钮。
+        </div>
+
+        <!-- 检查单封面 -->
+        <div class="section-title">📄 检查单封面</div>
+
+        <table class="excel-table" id="coverTable">
+            <tr>
+                <td colspan="4" class="title-cell">苏南瑞丽航空安全监督审核工作单</td>
+            </tr>
+            <tr>
+                <td class="label-cell">监督审核项目</td>
+                <td colspan="3" class="input-cell">
+                    <input type="text" id="projectName" value="次日风险落实验证、机组准备" readonly>
+                </td>
+            </tr>
+            <tr>
+                <td class="label-cell">检查对象</td>
+                <td class="input-cell"><input type="text" placeholder="请输入"></td>
+                <td class="label-cell">被审核部门</td>
+                <td class="input-cell"><input type="text" id="department" placeholder="请输入部门名称"></td>
+            </tr>
+            <tr>
+                <td class="label-cell">检查单编号</td>
+                <td class="input-cell"><input type="text" placeholder="自动生成"></td>
+                <td class="label-cell">监督审核组成员</td>
+                <td class="input-cell"><input type="text" placeholder="请输入"></td>
+            </tr>
+            <tr>
+                <td class="label-cell">检查时间</td>
+                <td class="input-cell">
+                    <input type="datetime-local" id="checkDateTime" style="width: 100%;">
+                </td>
+                <td class="label-cell">检查地点</td>
+                <td class="input-cell"><input type="text" id="checkLocation" placeholder="请输入检查地点"></td>
+            </tr>
+            <tr>
+                <td colspan="4" class="label-cell">检查依据/重点</td>
+            </tr>
+            <tr>
+                <td colspan="4" class="content-cell">
+                    《次日航班运行风险评估程序》《运行手册》《苏南瑞丽航空酒精测试管理规定》、局方/公司安全运行文件
+                </td>
+            </tr>
+            <tr>
+                <td colspan="4" class="content-cell" style="line-height: 2;">
+                    <strong>说明：</strong><br>
+                    1. 检查单编写完成后，需由监督审核组长批准；<br>
+                    2. 实施检查后，若发现问题，需被检查/审核部门相关负责人或当事人签字；<br>
+                    3. 检查发现问题，若无特殊情况，应通过安全管理系统（SMS系统）下发整改；<br>
+                    4. 检查单填写需规范，未检查项目可填"未检查"或"/"，结论判定可勾选"未涉及"，应填部分不运行为空，归档前需完成复查。
+                </td>
+            </tr>
+            <tr>
+                <td class="input-cell" colspan="4">
+                    <strong>编写人签字：</strong> <input type="text" id="inspector" placeholder="请签字" style="display: inline-block; width: 150px; border-bottom: 1px solid #000;">
+                    <strong>日期：</strong> <input type="date" id="inspectorDate" style="display: inline-block; width: 150px; border-bottom: 1px solid #000;">
+                    <strong>审核人签字：</strong> <input type="text" placeholder="请签字" style="display: inline-block; width: 150px; border-bottom: 1px solid #000;">
+                    <strong>日期：</strong> <input type="date" style="display: inline-block; width: 150px; border-bottom: 1px solid #000;">
+                </td>
+            </tr>
+        </table>
+
+        <!-- 检查内容 -->
+        <div class="section-title">✅ 检查内容</div>
+
+        <table class="excel-table" id="contentTable">
+            <thead>
+                <tr>
+                    <th class="header-cell" style="width: 50px;">序号</th>
+                    <th class="header-cell" style="width: 150px;">检查项目</th>
+                    <th class="header-cell" style="width: 200px;">检查依据</th>
+                    <th class="header-cell" style="width: 350px;">监督审核/要点</th>
+                    <th class="header-cell" style="width: 200px;">监察情况简述</th>
+                    <th class="header-cell" style="width: 150px;">结论判定</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- 检查项目 1 -->
+                <tr>
+                    <td class="number-cell">1</td>
+                    <td class="content-cell">次日风险控制措施落实</td>
+                    <td class="content-cell">《次日航班运行风险评估单》</td>
+                    <td class="content-cell">
+                        <strong>检查要点：</strong>依据次日风险评估单和反馈的措施，抽查相关部门的控制措施是否已落实。<br>
+                        <span class="hint-text">注：每月最后一日的值班人员需检查飞行部次日航班运行重点人员管控情况</span>
+                    </td>
+                    <td class="input-cell">
+                        <textarea id="situation_1" placeholder="请填写检查情况..."></textarea>
+                    </td>
+                    <td class="checkbox-group">
+                        <label><input type="checkbox" name="conclusion_1" value="合格"> □ 合格</label>
+                        <label><input type="checkbox" name="conclusion_1" value="严重不合格"> □ 严重不合格</label>
+                        <label><input type="checkbox" name="conclusion_1" value="违规不合格"> □ 违规不合格</label>
+                        <label><input type="checkbox" name="conclusion_1" value="一般不合格"> □ 一般不合格</label>
+                        <label><input type="checkbox" name="conclusion_1" value="观察项"> □ 观察项</label>
+                        <label><input type="checkbox" name="conclusion_1" value="未涉及"> □ 未涉及</label>
+                    </td>
+                </tr>
+
+                <!-- 检查项目 2 -->
+                <tr>
+                    <td class="number-cell">2</td>
+                    <td class="content-cell">部门值班在岗在位</td>
+                    <td class="content-cell"></td>
+                    <td class="content-cell">
+                        <strong>检查要点：</strong>电话或现场抽查部门值班是否在岗在位在状态；部门值班对本部门次日风险了解掌握情况。
+                    </td>
+                    <td class="input-cell">
+                        <textarea id="situation_2" placeholder="请填写检查情况..."></textarea>
+                    </td>
+                    <td class="checkbox-group">
+                        <label><input type="checkbox" name="conclusion_2" value="合格"> □ 合格</label>
+                        <label><input type="checkbox" name="conclusion_2" value="严重不合格"> □ 严重不合格</label>
+                        <label><input type="checkbox" name="conclusion_2" value="违规不合格"> □ 违规不合格</label>
+                        <label><input type="checkbox" name="conclusion_2" value="一般不合格"> □ 一般不合格</label>
+                        <label><input type="checkbox" name="conclusion_2" value="观察项"> □ 观察项</label>
+                        <label><input type="checkbox" name="conclusion_2" value="未涉及"> □ 未涉及</label>
+                    </td>
+                </tr>
+
+                <!-- 检查项目 3 -->
+                <tr>
+                    <td class="number-cell">3</td>
+                    <td class="content-cell">机组直接准备</td>
+                    <td class="content-cell">《运行手册》</td>
+                    <td class="content-cell">
+                        <strong>检查要点：</strong><br>
+                        1. 飞行人员是否携带飞行所需的有效证件和必需的旅行文件；<br>
+                        2. 飞行机组人员是否携带飞行必需的装具（良好状态的手电筒、如需配备眼镜的是否携带2副眼镜）；<br>
+                        3. 现场查看飞行机组是否携带EFB；电量（70%）是否符合公司规定；<br>
+                        4. 着装是否统一（长短袖、是否着外套、大衣保持一致）。
+                    </td>
+                    <td class="input-cell">
+                        <textarea id="situation_3" placeholder="请填写检查情况..."></textarea>
+                    </td>
+                    <td class="checkbox-group">
+                        <label><input type="checkbox" name="conclusion_3" value="合格"> □ 合格</label>
+                        <label><input type="checkbox" name="conclusion_3" value="严重不合格"> □ 严重不合格</label>
+                        <label><input type="checkbox" name="conclusion_3" value="违规不合格"> □ 违规不合格</label>
+                        <label><input type="checkbox" name="conclusion_3" value="一般不合格"> □ 一般不合格</label>
+                        <label><input type="checkbox" name="conclusion_3" value="观察项"> □ 观察项</label>
+                        <label><input type="checkbox" name="conclusion_3" value="未涉及"> □ 未涉及</label>
+                    </td>
+                </tr>
+
+                <!-- 检查项目 4 -->
+                <tr>
+                    <td class="number-cell">4</td>
+                    <td class="content-cell">酒精检测</td>
+                    <td class="content-cell">《苏南瑞丽航空酒精测试管理规定》</td>
+                    <td class="content-cell">
+                        <strong>检查要点：</strong><br>
+                        1. 呼气酒精浓度检测结果为0.000g/210L时，判定为合格。呼气酒精浓度检测结果＞0.000g/210L而＜0.02g/210L，复测结果＞0.000g/210L，依据CCAR-121第121.579条（c）款的规定，中止受检者继续担任安全敏感工作的职责。拒绝酒精测试者按酒精测试阳性处理。<br>
+                        2. 普查对象为每日出勤前的飞行员、乘务员、安全员，检测率为100%；抽查对象为每日出勤前的飞行签派员、维修人员及其他局方认定的从事航空安全敏感工作的人员，每日检测率不得低于当日出勤总人数的5%。<br>
+                        3. 公司各部门，在明知该人员在8小时之内饮用过含酒精饮料时，不得允许该人员担任或者继续担任敏感工作。<br>
+                        <span class="hint-text">备注：若各部门对饮酒规定有更高的要求，需遵循更高标准。</span>
+                    </td>
+                    <td class="input-cell">
+                        <textarea id="situation_4" placeholder="请填写检查情况..."></textarea>
+                    </td>
+                    <td class="checkbox-group">
+                        <label><input type="checkbox" name="conclusion_4" value="合格"> □ 合格</label>
+                        <label><input type="checkbox" name="conclusion_4" value="严重不合格"> □ 严重不合格</label>
+                        <label><input type="checkbox" name="conclusion_4" value="违规不合格"> □ 违规不合格</label>
+                        <label><input type="checkbox" name="conclusion_4" value="一般不合格"> □ 一般不合格</label>
+                        <label><input type="checkbox" name="conclusion_4" value="观察项"> □ 观察项</label>
+                        <label><input type="checkbox" name="conclusion_4" value="未涉及"> □ 未涉及</label>
+                    </td>
+                </tr>
+
+                <!-- 检查项目 5 -->
+                <tr>
+                    <td class="number-cell">5</td>
+                    <td class="content-cell">复杂天气风险管控措施</td>
+                    <td class="content-cell">《次日航班运行风险评估单》</td>
+                    <td class="content-cell">
+                        <strong>检查要点：</strong>依据次日航班运行风险评估单复杂天气运行风险管控措施，抽查高等关注、中等关注或一般关注航班飞行部、运援部等相关部门控制措施落实情况。
+                    </td>
+                    <td class="input-cell">
+                        <textarea id="situation_5" placeholder="请填写检查情况..."></textarea>
+                    </td>
+                    <td class="checkbox-group">
+                        <label><input type="checkbox" name="conclusion_5" value="合格"> □ 合格</label>
+                        <label><input type="checkbox" name="conclusion_5" value="严重不合格"> □ 严重不合格</label>
+                        <label><input type="checkbox" name="conclusion_5" value="违规不合格"> □ 违规不合格</label>
+                        <label><input type="checkbox" name="conclusion_5" value="一般不合格"> □ 一般不合格</label>
+                        <label><input type="checkbox" name="conclusion_5" value="观察项"> □ 观察项</label>
+                        <label><input type="checkbox" name="conclusion_5" value="未涉及"> □ 未涉及</label>
+                    </td>
+                </tr>
+
+                <!-- 检查项目 6 -->
+                <tr>
+                    <td class="number-cell">6</td>
+                    <td class="content-cell">应急备份及安全教育</td>
+                    <td class="content-cell"></td>
+                    <td class="content-cell">
+                        <strong>检查要点：</strong>抽查空勤应急备份人员是否在岗在位，并对其进行安全教育抽考。
+                    </td>
+                    <td class="input-cell">
+                        <textarea id="situation_6" placeholder="请填写检查情况..."></textarea>
+                    </td>
+                    <td class="checkbox-group">
+                        <label><input type="checkbox" name="conclusion_6" value="合格"> □ 合格</label>
+                        <label><input type="checkbox" name="conclusion_6" value="严重不合格"> □ 严重不合格</label>
+                        <label><input type="checkbox" name="conclusion_6" value="违规不合格"> □ 违规不合格</label>
+                        <label><input type="checkbox" name="conclusion_6" value="一般不合格"> □ 一般不合格</label>
+                        <label><input type="checkbox" name="conclusion_6" value="观察项"> □ 观察项</label>
+                        <label><input type="checkbox" name="conclusion_6" value="未涉及"> □ 未涉及</label>
+                    </td>
+                </tr>
+
+                <!-- 检查项目 7 -->
+                <tr>
+                    <td class="number-cell">7</td>
+                    <td class="content-cell">其他</td>
+                    <td class="content-cell"></td>
+                    <td class="content-cell"></td>
+                    <td class="input-cell">
+                        <textarea id="situation_7" placeholder="请填写检查情况..."></textarea>
+                    </td>
+                    <td class="checkbox-group">
+                        <label><input type="checkbox" name="conclusion_7" value="合格"> □ 合格</label>
+                        <label><input type="checkbox" name="conclusion_7" value="严重不合格"> □ 严重不合格</label>
+                        <label><input type="checkbox" name="conclusion_7" value="违规不合格"> □ 违规不合格</label>
+                        <label><input type="checkbox" name="conclusion_7" value="一般不合格"> □ 一般不合格</label>
+                        <label><input type="checkbox" name="conclusion_7" value="观察项"> □ 观察项</label>
+                        <label><input type="checkbox" name="conclusion_7" value="未涉及"> □ 未涉及</label>
+                    </td>
+                </tr>
+
+                <!-- 问题汇总 -->
+                <tr>
+                    <td colspan="6" class="header-cell" style="font-size: 14px;">监督审核发现问题汇总</td>
+                </tr>
+                <tr>
+                    <td colspan="6" class="content-cell">
+                        <label style="display: block; margin: 5px 0;">
+                            <input type="checkbox" id="noProblem" checked>
+                            <strong>☑ 根据检查单项目进行检查，未发现问题</strong>
+                        </label>
+                    </td>
+                </tr>
+                <tr id="problemRow" style="display: none;">
+                    <td colspan="6" class="content-cell">
+                        <strong>☐ 根据检查单项目进行检查，发现以下问题：</strong><br>
+                        <textarea id="problemDetail" style="width: 100%; min-height: 100px; border: 1px solid #ccc; padding: 10px; margin-top: 10px;" placeholder="请详细描述发现的问题..."></textarea>
+                    </td>
+                </tr>
+
+                <!-- 签字确认 -->
+                <tr>
+                    <td colspan="6" class="input-cell">
+                        <strong>签字确认：</strong>
+                        <input type="text" id="signature" placeholder="请签字" style="display: inline-block; width: 200px; border-bottom: 1px solid #000; margin-left: 10px;">
+                        <strong>日期：</strong>
+                        <input type="date" id="signatureDate" style="display: inline-block; width: 150px; border-bottom: 1px solid #000;">
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div style="height: 100px;"></div>
+    </div>
+
+    <!-- 浮动操作按钮 -->
+    <div class="actions">
+        <button class="btn btn-secondary" onclick="resetForm()">
+            🔄 重置表单
+        </button>
+        <button class="btn btn-primary" onclick="generateExcel()">
+            📥 生成Excel
+        </button>
+        <button class="btn btn-success" onclick="uploadToWPS()">
+            ☁️ 上传到WPS
+        </button>
+    </div>
+
+    <!-- SheetJS for Excel generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        // 设置默认日期为今天
+        document.addEventListener('DOMContentLoaded', function() {
+            // 设置默认日期时间为今天上午9点
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(9).padStart(2, '0');
+            const minutes = String(0).padStart(2, '0');
+
+            const defaultDateTime = `${year}-${month}-${day}T${hours}:${minutes}`;
+            document.getElementById('checkDateTime').value = defaultDateTime;
+
+            // 设置其他日期
+            const today = `${year}-${month}-${day}`;
+            document.getElementById('inspectorDate').value = today;
+            document.getElementById('signatureDate').value = today;
+
+            // 问题复选框切换
+            document.getElementById('noProblem').addEventListener('change', function() {
+                document.getElementById('problemRow').style.display =
+                    this.checked ? 'none' : 'table-row';
+            });
+
+            // 复选框视觉反馈
+            updateCheckboxLabels();
+        });
+
+        // 复选框单选处理和视觉反馈
+        document.querySelectorAll('.checkbox-group').forEach(group => {
+            const checkboxes = group.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    if (this.checked) {
+                        // 取消其他选项
+                        checkboxes.forEach(cb => {
+                            if (cb !== this) cb.checked = false;
+                        });
+                    }
+                    // 更新视觉显示
+                    updateCheckboxLabels();
+                });
+            });
+        });
+
+        // 更新复选框标签的勾选标记
+        function updateCheckboxLabels() {
+            document.querySelectorAll('.checkbox-group input[type="checkbox"]').forEach(checkbox => {
+                const label = checkbox.parentElement;
+                const text = label.textContent.trim().substring(2); // 移除前面的符号
+                if (checkbox.checked) {
+                    label.innerHTML = `<input type="checkbox" ${checkbox.checked ? 'checked' : ''}> ☑ ${text}`;
+                } else {
+                    label.innerHTML = `<input type="checkbox"> □ ${text}`;
+                }
+
+                // 重新绑定事件
+                const newCheckbox = label.querySelector('input');
+                newCheckbox.name = checkbox.name;
+                newCheckbox.value = checkbox.value;
+                newCheckbox.addEventListener('change', function() {
+                    if (this.checked) {
+                        const group = this.closest('.checkbox-group');
+                        const allCheckboxes = group.querySelectorAll('input[type="checkbox"]');
+                        allCheckboxes.forEach(cb => {
+                            if (cb !== this) {
+                                cb.checked = false;
+                                // 更新其他复选框的显示
+                                const cbLabel = cb.parentElement;
+                                const cbText = cbLabel.textContent.trim().substring(2);
+                                cbLabel.innerHTML = `<input type="checkbox"> □ ${cbText}`;
+                                cbLabel.querySelector('input').name = cb.name;
+                                cbLabel.querySelector('input').value = cb.value;
+                            }
+                        });
+                    }
+                    updateCheckboxLabels();
+                });
+            });
+        }
+
+        // 收集表单数据
+        function collectFormData() {
+            const checkDateTime = document.getElementById('checkDateTime').value;
+            if (!checkDateTime) {
+                alert('请选择检查时间！');
+                return null;
+            }
+
+            // 分割日期和时间
+            const [checkDate, checkTime] = checkDateTime.split('T');
+            const checkLocation = document.getElementById('checkLocation').value;
+            const inspector = document.getElementById('inspector').value;
+            const department = document.getElementById('department').value;
+            const signature = document.getElementById('signature').value;
+
+            if (!checkDate || !checkLocation || !inspector || !department) {
+                alert('请填写完整的检查信息！');
+                return null;
+            }
+
+            const checkItems = [];
+            for (let i = 1; i <= 7; i++) {
+                const situation = document.getElementById(`situation_${i}`).value;
+                const conclusionCheckbox = document.querySelector(
+                    `input[name="conclusion_${i}"]:checked`
+                );
+
+                checkItems.push({
+                    id: i,
+                    situation: situation,
+                    conclusion: conclusionCheckbox ? conclusionCheckbox.value : ''
+                });
+            }
+
+            const noProblem = document.getElementById('noProblem').checked;
+            const problemDetail = document.getElementById('problemDetail').value;
+
+            return {
+                checkDate,
+                checkTime,
+                checkLocation,
+                inspector,
+                department,
+                signature,
+                checkItems,
+                noProblem,
+                problemDetail
+            };
+        }
+
+        // 生成Excel文件（通过后端API）
+        async function generateExcel() {
+            const data = collectFormData();
+            if (!data) return;
+
+            // 显示加载提示
+            const loadingDiv = document.createElement('div');
+            loadingDiv.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.8);color:white;padding:30px;border-radius:10px;z-index:9999;';
+            loadingDiv.innerHTML = '<div style="text-align:center;"><div style="font-size:40px;margin-bottom:20px;">⏳</div>正在生成Excel文件...</div>';
+            document.body.appendChild(loadingDiv);
+
+            try {
+                // 调用后端API（自动使用当前页面的hostname）
+                const hostname = window.location.hostname;
+                const response = await fetch(`http://${hostname}:5000/api/export`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || '生成失败');
+                }
+
+                // 下载文件
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `安监部值班检查单_${data.checkDate}_${data.inspector}.xlsx`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+
+                alert(`✅ 检查单已生成！\n\n文件名：安监部值班检查单_${data.checkDate}_${data.inspector}.xlsx\n\n请将文件上传到WPS云文档进行归档。`);
+
+            } catch (error) {
+                console.error('生成Excel失败：', error);
+
+                if (error.message.includes('Failed to fetch')) {
+                    alert('❌ 无法连接到后端服务！\n\n请确保已启动Python后端服务：\n1. 打开命令提示符\n2. 进入 checklist_app 目录\n3. 运行: python app.py\n\n或者使用启动脚本 start_server.bat');
+                } else {
+                    alert(`❌ 生成失败：${error.message}`);
+                }
+            } finally {
+                document.body.removeChild(loadingDiv);
+            }
+        }
+
+        // 上传到WPS
+        function uploadToWPS() {
+            const data = collectFormData();
+            if (!data) return;
+
+            const fileName = `安监部值班检查单_${data.checkDate}_${data.inspector}.xlsx`;
+
+            const instructions = `
+📤 上传到WPS云文档指引
+
+1. 打开WPS云文档：https://kdocs.cn/join/gi8frjz?f=101
+2. 进入"安监部值班检查单"文件夹
+3. 点击"上传"按钮
+4. 选择刚生成的文件：${fileName}
+5. 确认上传
+
+💡 提示：
+   - 可以将此文件夹设置为团队共享
+   - 可以在WPS中设置自动按日期分类
+   - WPS支持在线查看和编辑Excel文件
+            `;
+
+            alert(instructions);
+        }
+
+        // 重置表单
+        function resetForm() {
+            if (confirm('确定要重置表单吗？所有填写的内容将被清空。')) {
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
